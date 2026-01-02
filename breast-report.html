@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير الثدي - عيادة الدكتور بديس</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <header class="fixed-header">
+        <div class="container">
+            <div class="logo">
+                <h1>Dr. Badis</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">الرئيسية</a></li>
+                    <li><a href="about.html">عن الدكتور</a></li>
+                    <li><a href="services.html">الخدمات</a></li>
+                    <li><a href="booking.html">حجز موعد</a></li>
+                    <li><a href="contact.html">اتصل بنا</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="breast-report">
+        <div class="container">
+            <h2>تقرير الثدي - خدمات متقدمة لصحة الثدي</h2>
+            <p class="intro">في عيادة الدكتور بديس، نقدم خدمات شاملة ومتقدمة لفحص وكشف أمراض الثدي باستخدام أحدث التقنيات الطبية والأجهزة عالية الدقة. هدفنا هو ضمان صحتك وسلامتك من خلال الكشف المبكر والوقاية الفعالة، مع تقديم تقارير مفصلة ودقيقة تساعدك على اتخاذ القرارات الصحيحة.</p>
+
+            <div class="report-sections">
+                <div class="report-section">
+                    <i class="fas fa-x-ray"></i>
+                    <h3>فحوصات الماموجرام الرقمي</h3>
+                    <p>فحص تصويري متقدم بالأشعة السينية الرقمية للثدي يساعد في الكشف المبكر عن أي تغييرات أو تشوهات في أنسجة الثدي، بما في ذلك الكشف عن الأورام الصغيرة التي قد لا تكتشف بالفحص اليدوي.</p>
+                    <ul>
+                        <li>فحص آمن وغير مؤلم مع جرعة إشعاع منخفضة</li>
+                        <li>نتائج دقيقة وسريعة مع تقرير مفصل</li>
+                        <li>مناسب للنساء فوق 40 عاماً أو حسب التوصيات الطبية</li>
+                        <li>يستخدم تقنية رقمية حديثة لصور أوضح</li>
+                    </ul>
+                </div>
+
+                <div class="report-section">
+                    <i class="fas fa-wave-square"></i>
+                    <h3>الموجات فوق الصوتية للثدي</h3>
+                    <p>تقنية تصوير بالموجات فوق الصوتية توفر صورة واضحة وتفصيلية لأنسجة الثدي وتساعد في تشخيص الحالات المختلفة مثل الكيسات، الأورام، والتغييرات الليفية.</p>
+                    <ul>
+                        <li>لا يستخدم الأشعة السينية، آمن تماماً</li>
+                        <li>آمن للحوامل والمرضعات والنساء الشابات</li>
+                        <li>فحص تفصيلي للكتل والتغييرات مع قياس دقيق</li>
+                        <li>يوفر صوراً فورية وتقارير شاملة</li>
+                    </ul>
+                </div>
+
+                <div class="report-section">
+                    <i class="fas fa-cube"></i>
+                    <h3>تصور ثلاثي الأبعاد للثدي</h3>
+                    <p>استكشف نموذج ثلاثي الأبعاد تفاعلي لفهم بنية الثدي وأهمية الفحوصات الدورية.</p>
+                    <div id="3d-container" style="width: 100%; height: 300px; border-radius: 8px; overflow: hidden;"></div>
+                </div>
+
+                <div class="report-section">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>نصائح للكشف المبكر والوقاية من أمراض الثدي</h3>
+                    <p>تعرف على أهم النصائح والإرشادات الطبية للكشف المبكر عن أمراض الثدي وحماية صحتك من خلال نمط حياة صحي ومتابعة دورية.</p>
+                    <ul>
+                        <li>الفحص الذاتي الشهري للثدي بعد انتهاء الدورة الشهرية</li>
+                        <li>زيارة الطبيب بانتظام للفحوصات الدورية والماموجرام</li>
+                        <li>الحفاظ على وزن صحي وممارسة الرياضة بانتظام</li>
+                        <li>تجنب التدخين والحد من استهلاك الكحول</li>
+                        <li>التغذية المتوازنة الغنية بالخضروات والفواكه</li>
+                        <li>الرضاعة الطبيعية لتقليل خطر الإصابة</li>
+                        <li>معرفة التاريخ العائلي لأمراض الثدي</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="report-form">
+                <h3>طلب تقرير فحص الثدي</h3>
+                <form id="reportRequestForm">
+                    <div class="form-group">
+                        <label for="reportName">الاسم الكامل:</label>
+                        <input type="text" id="reportName" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportEmail">البريد الإلكتروني:</label>
+                        <input type="email" id="reportEmail" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportPhone">رقم الهاتف:</label>
+                        <input type="tel" id="reportPhone" name="phone" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportType">نوع الفحص المطلوب:</label>
+                        <select id="reportType" name="type" required>
+                            <option value="">اختر نوع الفحص</option>
+                            <option value="ماموجرام">ماموجرام</option>
+                            <option value="موجات فوق صوتية">موجات فوق صوتية</option>
+                            <option value="فحص شامل">فحص شامل</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportDate">تاريخ الفحص المفضل:</label>
+                        <input type="date" id="reportDate" name="date" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reportMessage">ملاحظات إضافية:</label>
+                        <textarea id="reportMessage" name="message"></textarea>
+                    </div>
+                    <button type="submit" class="btn">طلب التقرير</button>
+                </form>
+            <div id="responseMessage"></div>
+
+<div id="appointmentDetails" style="display:none;">
+    <div id="appointmentInfo"></div>
+</div>
+
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 عيادة الدكتور بديس. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script src="js/breast-report.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

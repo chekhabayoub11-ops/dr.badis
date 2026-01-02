@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حجز موعد</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <header class="fixed-header">
+        <div class="container">
+            <div class="logo">
+                <h1>Dr. Badis</h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="index.html">الرئيسية</a></li>
+                    <li><a href="about.html">عن الدكتور</a></li>
+                    <li><a href="services.html">الخدمات</a></li>
+                    <li><a href="booking.html">حجز موعد</a></li>
+                    <li><a href="contact.html">اتصل بنا</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section class="booking">
+        <div class="container">
+            <h2>حجز موعد</h2>
+            <form id="bookingForm">
+                <div class="form-section">
+                    <h3>معلومات المريض</h3>
+                    <div class="form-group">
+                        <label for="name">الاسم الكامل <span class="required">*</span>:</label>
+                        <input type="text" id="name" name="name" required>
+                        <span class="error-message" id="nameError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">البريد الإلكتروني <span class="required">*</span>:</label>
+                        <input type="email" id="email" name="email" required>
+                        <span class="error-message" id="emailError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="phone">رقم الهاتف <span class="required">*</span>:</label>
+                        <input type="tel" id="phone" name="phone" required>
+                        <span class="error-message" id="phoneError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="age">العمر:</label>
+                        <input type="number" id="age" name="age" min="1" max="120">
+                        <span class="error-message" id="ageError"></span>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>تفاصيل الموعد</h3>
+                    <div class="form-group">
+                        <label for="service">نوع الخدمة <span class="required">*</span>:</label>
+                        <select id="service" name="service" required>
+                            <option value="">اختر الخدمة</option>
+                            <option value="فحص دوري">فحص دوري</option>
+                            <option value="علاج مرض مزمن">علاج مرض مزمن</option>
+                            <option value="رعاية طفل">رعاية طفل</option>
+                            <option value="تقرير الثدي">تقرير الثدي</option>
+                            <option value="استشارة">استشارة</option>
+                        </select>
+                        <span class="error-message" id="serviceError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="date">تاريخ الموعد <span class="required">*</span>:</label>
+                        <input type="date" id="date" name="date" required>
+                        <span class="error-message" id="dateError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="time">وقت الموعد <span class="required">*</span>:</label>
+                        <select id="time" name="time" required>
+                            <option value="">اختر الوقت</option>
+                        </select>
+                        <span class="error-message" id="timeError"></span>
+                    </div>
+                    <div class="form-group">
+                        <label for="notes">ملاحظات:</label>
+                        <textarea id="notes" name="notes" rows="4" placeholder="أي ملاحظات إضافية..."></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">احجز الموعد</button>
+            </form>
+            <div id="responseMessage"></div>
+            <div id="appointmentDetails" style="display: none;">
+                <h3>تفاصيل الموعد</h3>
+                <div id="appointmentInfo"></div>
+                <button class="btn" onclick="printAppointment()">طباعة الموعد</button>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 عيادة الدكتور بديس. جميع الحقوق محفوظة.</p>
+        </div>
+    </footer>
+
+    <script src="js/booking.js"></script>
+    <script src="js/script.js"></script>
+
+    <script>
+        const BOOKING_API = 'https://script.google.com/macros/s/AKfycbwGkyiIpY_07Z_vJ_5JUU1noGu0mq9ul9MIgSLc-u_lRaHvtSW8ZLm2XYk3vwu9sO4c/exec';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const bookingForm = document.getElementById('bookingForm');
+            const dateInput = document.getElementById('date');
+            const timeSelect = document.getElementById('time');
+            const responseMessage = document.getElementById('responseMessage');
+            const appointmentDetails = document.getElementById('appointmentDetails');
+            const appointmentInfo = document.getElementById('appointmentInfo');
+            const submitBtn = document.getElementById('submitBtn');
+
+            // منع التواريخ الماضية
+            const today = new Date().toISOString().split('T')[0];
+            dateInput.setAttribute('min', today);
+
+            // إضافة خيارات الأوقات
+            const timeSlots = [
+                '09:00', '09:30', '10:00', '10:30', '11:00', '11:30',
+                '14:00', '14:30', '15:00', '15:30', '16:00', '16:30'
+            ];
+            timeSlots.forEach(time => {
+                const option = document.createElement('option');
+                option.value = time;
+                option.textContent = time;
+                timeSelect.appendChild(option);
+            });
+
+            // إضافة تأثيرات بصرية للنموذج
+            const formSections = document.querySelectorAll('.form-section');
+            formSections.forEach((section, index) => {
+                section.style.animationDelay = `${index * 0.2}s`;
+                section.style.animation = 'fadeInUp 0.8s ease-out forwards';
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(30px)';
+            });
+
+            // تحسين تجربة المستخدم
+            const inputs = document.querySelectorAll('input, select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('focused');
+                });
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('focused');
+                });
+            });
+
+            // منع الإرسال الافتراضي للنموذج
+            bookingForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                handleBooking();
+            });
+
+            function handleBooking() {
+                // جمع بيانات النموذج
+                const formData = new FormData(bookingForm);
+                const data = Object.fromEntries(formData.entries());
+
+                // التحقق من الصحة
+                if (!validateForm(data)) {
+                    return;
+                }
+
+                // إرسال بـ POST إلى API
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="loading"></span> جاري الحجز...';
+
+                fetch(BOOKING_API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    console.log('Response:', response);
+                    return response.json();
+                })
+                .then(result => {
+                    console.log('Result:', result);
+                    // معالجة الرد وعرض الرسالة
+                    if (result.success) {
+                        // إظهار لافتة تأكيد إضافية
+                        setTimeout(() => {
+                            alert('✅ تم الحجز بنجاح!\n\n📞 سيتم الاتصال بك خلال 24 ساعة لتأكيد الموعد.\n\n💌 تحقق من بريدك الإلكتروني للتفاصيل.');
+                        }, 500);
+
+                        showSuccess(result.message || 'تم حجز الموعد بنجاح! 🎉<br><br>📞 سيتم الاتصال بك خلال 24 ساعة لتأكيد الموعد.<br><br>💌 تحقق من بريدك الإلكتروني لتفاصيل إضافية.');
+                        displayAppointmentDetails(data);
+                        bookingForm.reset(); // تفريغ النموذج بعد النجاح
+                        // Scroll to appointment details
+                        setTimeout(() => {
+                            appointmentDetails.scrollIntoView({ behavior: 'smooth' });
+                        }, 1000);
+                    } else {
+                        showError(result.message || 'حدث خطأ أثناء الحجز. يرجى المحاولة مرة أخرى.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('حدث خطأ في الاتصال. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.');
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'تأكيد الحجز';
+                });
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="loading"></span> جاري الحجز...';
+
+                fetch(BOOKING_API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data),
+                })
+                .then(response => {
+                    console.log('Response status:', response.status);
+                    console.log('Response:', response);
+                    return response.json();
+                })
+                .then(result => {
+                    console.log('Result:', result);
+                    // معالجة الرد وعرض الرسالة
+                    if (result.success) {
+                        // إظهار لافتة تأكيد إضافية
+                        setTimeout(() => {
+                            alert('✅ تم الحجز بنجاح!\n\n📞 سيتم الاتصال بك خلال 24 ساعة لتأكيد الموعد.\n\n💌 تحقق من بريدك الإلكتروني للتفاصيل.');
+                        }, 500);
+
+                        showSuccess(result.message || 'تم حجز الموعد بنجاح! 🎉<br><br>📞 سيتم الاتصال بك خلال 24 ساعة لتأكيد الموعد.<br><br>💌 تحقق من بريدك الإلكتروني لتفاصيل إضافية.');
+                        displayAppointmentDetails(data);
+                        bookingForm.reset(); // تفريغ النموذج بعد النجاح
+                        // Scroll to appointment details
+                        setTimeout(() => {
+                            appointmentDetails.scrollIntoView({ behavior: 'smooth' });
+                        }, 1000);
+                    } else {
+                        showError(result.message || 'حدث خطأ أثناء الحجز. يرجى المحاولة مرة أخرى.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('حدث خطأ في الاتصال. يرجى التحقق من اتصال الإنترنت والمحاولة مرة أخرى.');
+                })
+                .finally(() => {
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = 'احجز الموعد';
+                });
+            }
+
+            function validateForm(data) {
+                let isValid = true;
+                clearErrors();
+
+                // التحقق من الاسم
+                if (!data.name.trim()) {
+                    showFieldError('nameError', 'الاسم مطلوب');
+                    isValid = false;
+                }
+
+                // التحقق من البريد الإلكتروني
+                const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailRegex.test(data.email)) {
+                    showFieldError('emailError', 'يرجى إدخال بريد إلكتروني صحيح');
+                    isValid = false;
+                }
+
+                // التحقق من رقم الهاتف
+                if (!data.phone.trim()) {
+                    showFieldError('phoneError', 'رقم الهاتف مطلوب');
+                    isValid = false;
+                }
+
+                // التحقق من الخدمة
+                if (!data.service) {
+                    showFieldError('serviceError', 'يرجى اختيار الخدمة');
+                    isValid = false;
+                }
+
+                // التحقق من التاريخ
+                if (!data.date) {
+                    showFieldError('dateError', 'تاريخ الموعد مطلوب');
+                    isValid = false;
+                }
+
+                // التحقق من الوقت
+                if (!data.time) {
+                    showFieldError('timeError', 'وقت الموعد مطلوب');
+                    isValid = false;
+                }
+
+                return isValid;
+            }
+
+            function showFieldError(errorId, message) {
+                const errorElement = document.getElementById(errorId);
+                errorElement.textContent = message;
+                errorElement.style.display = 'block';
+            }
+
+            function clearErrors() {
+                const errorMessages = document.querySelectorAll('.error-message');
+                errorMessages.forEach(error => {
+                    error.textContent = '';
+                    error.style.display = 'none';
+                });
+            }
+
+            function showSuccess(message) {
+                responseMessage.innerHTML = `<div class="success-message">${message}</div>`;
+                responseMessage.style.display = 'block';
+                setTimeout(() => {
+                    responseMessage.style.display = 'none';
+                }, 5000);
+            }
+
+            function showError(message) {
+                responseMessage.innerHTML = `<div class="error-message">${message}</div>`;
+                responseMessage.style.display = 'block';
+            }
+
+            function displayAppointmentDetails(data) {
+                // توليد رقم حجز فريد للعرض
+                const bookingId = 'BK' + Date.now() + Math.random().toString(36).substr(2, 5).toUpperCase();
+                appointmentInfo.innerHTML = `
+                    <p><strong>رقم الحجز:</strong> ${bookingId}</p>
+                    <p><strong>الاسم:</strong> ${data.name}</p>
+                    <p><strong>البريد الإلكتروني:</strong> ${data.email}</p>
+                    <p><strong>رقم الهاتف:</strong> ${data.phone}</p>
+                    <p><strong>العمر:</strong> ${data.age || 'غير محدد'}</p>
+                    <p><strong>الخدمة:</strong> ${data.service}</p>
+                    <p><strong>التاريخ:</strong> ${data.date}</p>
+                    <p><strong>الوقت:</strong> ${data.time}</p>
+                    <p><strong>الملاحظات:</strong> ${data.notes || 'لا توجد'}</p>
+                `;
+                appointmentDetails.style.display = 'block';
+            }
+        });
+
+        // إضافة زر طباعة
+        function printAppointment() {
+            const printContent = document.getElementById('appointmentDetails').innerHTML;
+            const originalContent = document.body.innerHTML;
+
+            document.body.innerHTML = `
+                <div style="text-align: center; font-family: 'Cairo', Arial, sans-serif; direction: rtl; padding: 20px;">
+                    <h1 style="color: #667eea;">عيادة الدكتور بديس</h1>
+                    <h2 style="color: #2c3e50;">تأكيد حجز الموعد</h2>
+                    ${printContent}
+                    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 10px; margin: 20px 0; border: 1px solid #28a745;">
+                        <strong>✅ تم الحجز بنجاح!</strong><br>
+                        📞 سيتم الاتصال بك خلال 24 ساعة لتأكيد الموعد.<br>
+                        💌 تحقق من بريدك الإلكتروني للتفاصيل.
+                    </div>
+                    <p style="margin-top: 20px; color: #7f8c8d;">شكراً لك على اختيار عيادتنا</p>
+                    <p style="font-size: 12px; color: #95a5a6;">تاريخ الطباعة: ${new Date().toLocaleDateString('ar')}</p>
+                </div>
+            `;
+
+            window.print();
+            document.body.innerHTML = originalContent;
+            // إعادة تحميل الصفحة لإعادة تشغيل JavaScript
+            location.reload();
+        }
+    </script>
+</body>
+</html>
